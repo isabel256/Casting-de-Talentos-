@@ -6,8 +6,20 @@ const cloudinary = require('cloudinary').v2;
 const multer = require('multer');
 const path = require('path');
 
-// 1. Inicializar Firebase Admin SDK
-const serviceAccount = require('./firebase-key.json');
+// 1. Inicializar Firebase Admin SDK dinámicamente
+// Si existe la variable FIREBASE_SERVICE_ACCOUNT (en Render), la convierte de texto a JSON.
+// Si no existe (en tu PC), carga el archivo local firebase-key.json.
+let serviceAccount;
+
+if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+  try {
+    serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+  } catch (err) {
+    console.error('Error al parsear FIREBASE_SERVICE_ACCOUNT desde .env:', err.message);
+  }
+} else {
+  serviceAccount = require('./firebase-key.json');
+}
 
 initializeApp({
   credential: cert(serviceAccount)
