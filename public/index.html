@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Casting Q'andina - Registro de Talentos</title>
+  <link rel="shortcut icon" href="/image/favicon.png" type="image/png">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome para Iconos -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- SweetAlert2 (Alertas avanzadas) -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- Canvas Confetti (Efecto de celebración) -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .swal2-popup-dark {
+      background: rgba(15, 23, 42, 0.95) !important;
+      border: 1px solid rgba(51, 65, 85, 0.8) !important;
+      backdrop-filter: blur(12px) !important;
+      border-radius: 1.25rem !important;
+      color: #f8fafc !important;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    .swal2-title-dark {
+      color: #ffffff !important;
+      font-weight: 700 !important;
+    }
+
+    .swal2-html-dark {
+      color: #94a3b8 !important;
+    }
+
+    .swal2-confirm-btn {
+      background: linear-gradient(to right, #6366f1, #9333ea) !important;
+      border-radius: 0.75rem !important;
+      padding: 10px 24px !important;
+      font-weight: 600 !important;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4 relative overflow-x-hidden">
+
+  <!-- Imagen de Fondo Principal -->
+  <img src="/image/grupo_qandina.jpg" alt="Fondo Grupo Q'andina"
+    class="fixed inset-0 w-full h-full object-cover object-center z-0">
+  <!-- Overlay Oscuro para mejorar legibilidad -->
+  <div class="fixed inset-0 bg-slate-950/75 z-0"></div>
+
+  <!-- Efectos de luz de fondo (Glows) -->
+  <div class="fixed -top-32 -left-32 w-96 h-96 bg-indigo-600/30 rounded-full blur-3xl pointer-events-none z-0"></div>
+  <div class="fixed -bottom-32 -right-32 w-96 h-96 bg-purple-600/30 rounded-full blur-3xl pointer-events-none z-0">
+  </div>
+
+  <!-- Contenedor Principal (Tarjeta Glassmorphism) -->
+  <div
+    class="w-full max-w-xl backdrop-blur-sm border border-slate-700/60 rounded-2xl shadow-2xl p-6 sm:p-8 my-8 relative z-10">
+
+    <!-- Fecha límite y Contador de tiempo en la esquina superior derecha -->
+    <div
+      class="absolute top-4 right-4 sm:top-6 sm:right-6 bg-slate-800/80 border border-indigo-500/30 backdrop-blur-md rounded-xl px-3 py-2 shadow-lg text-right z-20">
+      <div
+        class="flex items-center space-x-1.5 text-[11px] sm:text-xs font-semibold text-indigo-400 justify-end mb-0.5">
+        <i class="fa-regular fa-clock text-indigo-400"></i>
+        <span>Cierre: 20 de Octubre</span>
+      </div>
+      <div id="countdown" class="text-[10px] sm:text-xs font-mono font-bold text-slate-200">
+        00d 00h 00m 00s
+      </div>
+    </div>
+
+    <!-- Header con Logo del Grupo -->
+    <div class="text-center mt-6 mb-6 pt-4 sm:pt-2">
+      <div class="inline-flex items-center justify-center w-full max-w-xs h-28 mb-2">
+        <img src="/image/logo-agrupación.png" alt="Logo Agrupación Q'andina"
+          class="w-full h-full object-contain filter drop-shadow-lg"
+          onerror="this.onerror=null; this.parentNode.innerHTML='<i class=\'fa-solid fa-star text-4xl text-indigo-400\'></i>';">
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Convocatoria de Talentos</h1>
+      <p class="text-slate-400 text-sm mt-1">Completa tu ficha y demuestra tu talento</p>
+    </div>
+
+    <form id="castingForm" class="space-y-5">
+
+      <!-- Nombre Completo -->
+      <div>
+        <label for="nombre" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Nombre
+          Completo *</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-500">
+            <i class="fa-regular fa-user"></i>
+          </span>
+          <input type="text" id="nombre" name="nombre" required placeholder="Ej. Juan Pérez"
+            class="w-full pl-10 pr-4 py-2.5 bg-slate-800/90 border border-slate-700 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all">
+        </div>
+      </div>
+
+      <!-- Grid: Correo y Teléfono -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Correo
+            Electrónico *</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-500">
+              <i class="fa-regular fa-envelope"></i>
+            </span>
+            <input type="email" id="email" name="email" required placeholder="tu@correo.com"
+              class="w-full pl-10 pr-4 py-2.5 bg-slate-800/90 border border-slate-700 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all">
+          </div>
+        </div>
+
+        <div>
+          <label for="telefono"
+            class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">WhatsApp / Teléfono
+            *</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-500">
+              <i class="fa-brands fa-whatsapp text-base"></i>
+            </span>
+            <input type="tel" id="telefono" name="telefono" required placeholder="987654321" maxlength="9"
+              class="w-full pl-10 pr-4 py-2.5 bg-slate-800/90 border border-slate-700 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all">
+          </div>
+        </div>
+      </div>
+
+      <!-- Seleccionador Interactivo de Categoría -->
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">Categoría / Talento
+          *</label>
+        <input type="hidden" id="categoria" name="categoria" required>
+
+        <div class="grid grid-cols-3 gap-3">
+          <button type="button" data-val="Cantante"
+            class="cat-btn flex flex-col items-center justify-center p-3 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-slate-800 hover:border-indigo-500/50 transition-all text-slate-400">
+            <i class="fa-solid fa-microphone text-xl mb-1.5"></i>
+            <span class="text-xs font-medium">Cantante</span>
+          </button>
+
+          <button type="button" data-val="Musico"
+            class="cat-btn flex flex-col items-center justify-center p-3 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-slate-800 hover:border-indigo-500/50 transition-all text-slate-400">
+            <i class="fa-solid fa-guitar text-xl mb-1.5"></i>
+            <span class="text-xs font-medium">Músico</span>
+          </button>
+
+          <button type="button" data-val="Bailarin"
+            class="cat-btn flex flex-col items-center justify-center p-3 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-slate-800 hover:border-indigo-500/50 transition-all text-slate-400">
+            <i class="fa-solid fa-person text-xl mb-1.5"></i>
+            <span class="text-xs font-medium">Bailarín</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid: Ciudad y Redes -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="ciudad" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Ciudad
+            *</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-500">
+              <i class="fa-solid fa-location-dot"></i>
+            </span>
+            <input type="text" id="ciudad" name="ciudad" required placeholder="Ej. Trujillo, Lima..."
+              class="w-full pl-10 pr-4 py-2.5 bg-slate-800/90 border border-slate-700 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all">
+          </div>
+        </div>
+
+        <div>
+          <label for="redes"
+            class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Instagram / YouTube <span
+              class="text-slate-500 lowercase">(opcional)</span></label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-500">
+              <i class="fa-solid fa-link"></i>
+            </span>
+            <input type="url" id="redes" name="redes" placeholder="https://instagram.com/..."
+              class="w-full pl-10 pr-4 py-2.5 bg-slate-800/90 border border-slate-700 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all">
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- CONTENEDOR DE ANUNCIO DINÁMICO CON LOGO    -->
+      <!-- ========================================== -->
+      <div
+        class="my-4 bg-slate-900/80 border border-slate-700/60 rounded-xl p-4 text-center shadow-lg relative overflow-hidden group">
+
+        <!-- Etiqueta de Publicidad -->
+        <span
+          class="absolute top-2 right-2 text-[9px] uppercase tracking-wider text-slate-500 font-semibold bg-slate-800 px-1.5 py-0.5 rounded">
+          Publicidad
+        </span>
+
+        <!-- Bloque animable (fade transition) -->
+        <div id="adContainer"
+          class="flex flex-col sm:flex-row items-center justify-between gap-3 mt-3 sm:mt-1 transition-opacity duration-500 opacity-100">
+
+          <!-- Contenedor del Logo / Imagen del Anunciante -->
+          <div
+            class="w-12 h-12 rounded-lg bg-slate-800 border border-slate-700/80 flex items-center justify-center p-1.5 flex-shrink-0 overflow-hidden mx-auto sm:mx-0">
+            <img id="adLogo" src="" alt="Logo De Marca" class="w-full h-full object-contain">
+          </div>
+
+          <!-- Texto del Anuncio (Centrado en móvil, a la izquierda en escritorio) -->
+          <div class="text-center sm:text-left flex-1 w-full">
+            <h4 id="adTitle" class="text-sm font-bold text-white"></h4>
+            <p id="adDesc" class="text-xs text-slate-400 mt-0.5"></p>
+          </div>
+
+          <!-- Botón Call To Action -->
+          <a id="adBtn" href="#" target="_blank"
+            class="w-full sm:w-auto px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg transition-all flex-shrink-0 inline-flex items-center justify-center">
+            <span id="adBtnText">Ver Oferta</span> <i class="fa-solid fa-arrow-right ml-1"></i>
+          </a>
+        </div>
+
+      </div>
+
+      <!-- Carga de Archivo Drag & Drop -->
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Subir Demo (Audio o
+          Video) *</label>
+        <div id="dropZone"
+          class="relative border-2 border-dashed border-slate-700 hover:border-indigo-500 rounded-2xl p-5 text-center bg-slate-800/40 hover:bg-slate-800/70 transition-all cursor-pointer group">
+          <input type="file" id="demo" name="demo" accept="video/*,audio/*" required
+            class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+
+          <div id="fileInfo" class="space-y-1">
+            <div
+              class="w-10 h-10 bg-slate-800 rounded-full flex items-center justify-center mx-auto text-indigo-400 group-hover:scale-110 transition-transform">
+              <i class="fa-solid fa-cloud-arrow-up text-lg"></i>
+            </div>
+            <p id="fileText" class="text-xs text-slate-300 font-medium">
+              <span class="text-indigo-400">Haz clic aquí</span> o arrastra tu video/audio
+            </p>
+            <p class="text-[11px] text-slate-500">Soporta MP4, MOV, MP3, WAV</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botón de Envío -->
+      <button type="submit" id="btnSubmit"
+        class="w-full py-3.5 px-4 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-500/25 transition-all transform active:scale-[0.99] flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed">
+        <i id="btnIcon" class="fa-solid fa-paper-plane"></i>
+        <span id="btnText">Enviar Postulación</span>
+      </button>
+
+    </form>
+
+    <!-- Estado del envío en texto (Se mantiene por compatibilidad) -->
+    <div id="status" class="hidden mt-4 p-3 rounded-xl text-center text-sm font-medium"></div>
+
+  </div>
+
+  <script>
+    // Lógica del Contador para la fecha límite (20 de Octubre)
+    const targetDate = new Date("October 20, 2026 23:59:59").getTime();
+    const countdownEl = document.getElementById("countdown");
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const difference = targetDate - now;
+
+      if (difference <= 0) {
+        countdownEl.innerHTML = "<span class='text-rose-400'>¡Convocatoria Finalizada!</span>";
+        return;
+      }
+
+      const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+      countdownEl.innerHTML = `${days}d ${hours < 10 ? '0' : ''}${hours}h ${minutes < 10 ? '0' : ''}${minutes}m ${seconds < 10 ? '0' : ''}${seconds}s`;
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // ==========================================
+    // SISTEMA DE ANUNCIOS DINÁMICOS
+    // ==========================================
+    const ads = [
+      {
+        logo: '/image/logo-carpentry.png',
+        title: 'Carpintería Oruna',
+        desc: 'Venta y fabricación de muebles en madera a medida. ¡Consulta por tu proyecto!',
+        btnText: 'Ver Trabajo',
+        link: 'https://carpinteriaoruna.com'
+      },
+      {
+        logo: '/image/PianHand_Studio-imagen.png',
+        title: 'PianHand Studio',
+        desc: 'Graba tu primer demo profesional con un 20% de descuento para postulantes.',
+        btnText: 'Reservar Studio',
+        link: 'https://pianhandstudio.com'
+      },
+      {
+        logo: '/image/logo-grupo-qandina.png',
+        title: 'Próximo Gran Concierto',
+        desc: '¡Compra tus entradas en preventa exclusiva antes que se agoten!',
+        btnText: 'Comprar Entradas',
+        link: 'https://www.tiktok.com/@qandinadelperu.oficial'
+      }
+    ];
+
+    let currentAdIndex = 0;
+    // Referencias a los elementos HTML
+    const adContainer = document.getElementById('adContainer');
+    const adLogo = document.getElementById('adLogo');
+    const adTitle = document.getElementById('adTitle');
+    const adDesc = document.getElementById('adDesc');
+    const adBtn = document.getElementById('adBtn');
+    const adBtnText = document.getElementById('adBtnText');
+
+
+    function renderAd(ad) {
+      adLogo.src = ad.logo;
+      adLogo.alt = ad.title;
+      adTitle.textContent = ad.title;
+      adDesc.textContent = ad.desc;
+      adBtnText.textContent = ad.btnText;
+      adBtn.href = ad.link;
+    }
+
+    // Inicializar primer anuncio
+    renderAd(ads[0]);
+
+    // Rotación automática cada 6 segundos
+    setInterval(() => {
+      // Transición Fade Out
+      adContainer.classList.remove('opacity-100');
+      adContainer.classList.add('opacity-0');
+
+      setTimeout(() => {
+        currentAdIndex = (currentAdIndex + 1) % ads.length;
+        renderAd(ads[currentAdIndex]);
+
+        // Transición Fade In
+        adContainer.classList.remove('opacity-0');
+        adContainer.classList.add('opacity-100');
+      }, 500);
+    }, 6000);
+
+    // ==========================================
+    // LÓGICA DEL FORMULARIO Y VALIDACIONES
+    // ==========================================
+    const form = document.getElementById('castingForm');
+    const statusText = document.getElementById('status');
+    const btnSubmit = document.getElementById('btnSubmit');
+    const btnText = document.getElementById('btnText');
+    const btnIcon = document.getElementById('btnIcon');
+    const catInput = document.getElementById('categoria');
+    const catBtns = document.querySelectorAll('.cat-btn');
+    const demoInput = document.getElementById('demo');
+    const fileText = document.getElementById('fileText');
+    const telefonoInput = document.getElementById('telefono');
+
+    // Limitar input a solo números
+    telefonoInput.addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/[^0-9]/g, '');
+    });
+
+    // Manejo interactivo de categorías
+    catBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        catBtns.forEach(b => b.classList.remove('border-indigo-500', 'bg-indigo-600/20', 'text-indigo-400', 'ring-1', 'ring-indigo-500'));
+        btn.classList.add('border-indigo-500', 'bg-indigo-600/20', 'text-indigo-400', 'ring-1', 'ring-indigo-500');
+        catInput.value = btn.dataset.val;
+      });
+    });
+
+    // Mostrar el nombre del archivo seleccionado
+    demoInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) {
+        const fileName = e.target.files[0].name;
+        fileText.innerHTML = `<span class="text-indigo-400 font-semibold"><i class="fa-solid fa-file-circle-check mr-1"></i> ${fileName}</span>`;
+      }
+    });
+
+    // Envío del formulario con alertas avanzadas
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (!catInput.value) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Categoría Requerida',
+          text: 'Por favor selecciona una categoría (Cantante, Músico o Bailarín).',
+          customClass: {
+            popup: 'swal2-popup-dark',
+            title: 'swal2-title-dark',
+            htmlContainer: 'swal2-html-dark',
+            confirmButton: 'swal2-confirm-btn'
+          }
+        });
+        return;
+      }
+
+      btnSubmit.disabled = true;
+      btnText.textContent = "Subiendo demo y procesando...";
+      btnIcon.className = "fa-solid fa-circle-notch fa-spin";
+
+      Swal.fire({
+        title: 'Subiendo archivo...',
+        html: '<p class="text-slate-400 text-sm mt-2">Estamos procesando tu audio/video y registrando tu postulación.<br><b class="text-indigo-400">Por favor no cierres ni recargues la pantalla.</b></p>',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton: false,
+        didOpen: () => {
+          Swal.showLoading();
+        },
+        customClass: {
+          popup: 'swal2-popup-dark',
+          title: 'swal2-title-dark'
+        }
+      });
+
+      const formData = new FormData(form);
+
+      try {
+        const response = await fetch('/api/postular', {
+          method: 'POST',
+          body: formData
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          confetti({
+            particleCount: 120,
+            spread: 70,
+            origin: { y: 0.6 }
+          });
+
+          Swal.fire({
+            icon: 'success',
+            title: '¡Postulación Enviada!',
+            text: 'Tus datos y tu archivo demo han sido registrados con éxito. ¡Muchos éxitos en el casting!',
+            confirmButtonText: 'Entendido, ¡gracias!',
+            customClass: {
+              popup: 'swal2-popup-dark',
+              title: 'swal2-title-dark',
+              htmlContainer: 'swal2-html-dark',
+              confirmButton: 'swal2-confirm-btn'
+            }
+          });
+
+          form.reset();
+          catBtns.forEach(b => b.classList.remove('border-indigo-500', 'bg-indigo-600/20', 'text-indigo-400', 'ring-1', 'ring-indigo-500'));
+          fileText.innerHTML = `<span class="text-indigo-400">Haz clic aquí</span> o arrastra tu video/audio`;
+
+        } else {
+          throw new Error(result.error || result.message);
+        }
+      } catch (err) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Error al enviar',
+          text: err.message || 'Ocurrió un problema inesperado al subir tu postulación.',
+          confirmButtonText: 'Intentar nuevamente',
+          customClass: {
+            popup: 'swal2-popup-dark',
+            title: 'swal2-title-dark',
+            htmlContainer: 'swal2-html-dark',
+            confirmButton: 'swal2-confirm-btn'
+          }
+        });
+      } finally {
+        btnSubmit.disabled = false;
+        btnText.textContent = "Enviar Postulación";
+        btnIcon.className = "fa-solid fa-paper-plane";
+      }
+    });
+  </script>
+</body>
+
+</html>
